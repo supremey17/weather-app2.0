@@ -122,6 +122,8 @@ struct SettingsView: View {
                             }
                             .foregroundStyle(model.weatherTheme.textColor(on: .wood))
                         }
+
+                        CreditsPanel(theme: model.weatherTheme)
                     }
                     .padding(.horizontal, PixelSpacing.md)
                     .padding(.vertical, PixelSpacing.lg)
@@ -162,6 +164,35 @@ struct SettingsView: View {
                 accessoryDraftIDs = model.selectedAccessoryIDs
                 backgroundDraft = model.selectedBackground
             }
+        }
+    }
+}
+
+/// Data credits and the privacy policy. Open-Meteo's data is CC BY 4.0, which requires this
+/// attribution; App Review also expects the privacy policy to be reachable from inside the app.
+private struct CreditsPanel: View {
+    let theme: PixelWeatherTheme
+
+    private static let links: [(label: String, url: URL)] = [
+        ("Weather data by Open-Meteo.com (CC BY 4.0)", URL(string: "https://open-meteo.com/")!),
+        ("Current conditions by OpenWeather", URL(string: "https://openweathermap.org/")!),
+        ("Privacy policy", URL(string: "https://supremey17.github.io/weather-app2.0/privacy.html")!),
+    ]
+
+    var body: some View {
+        PixelPanel(theme: theme, style: .wood) {
+            VStack(alignment: .leading, spacing: PixelSpacing.md) {
+                SettingsSectionTitle(title: "Credits", symbol: "cloud.fill", theme: theme)
+                ForEach(Self.links, id: \.label) { link in
+                    Link(destination: link.url) {
+                        Text(link.label)
+                            .pixelFont(.caption)
+                            .underline()
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+            }
+            .foregroundStyle(theme.textColor(on: .wood))
         }
     }
 }
