@@ -23,31 +23,33 @@ struct PixelWeatherThemeTests {
     }
 }
 
-// MARK: - PixelSpriteKind grid shape and content
+// MARK: - Generated sprite assets (tools/pixelart)
 
-struct PixelSpriteKindGridTests {
-    @Test func everyGridHasExactlySixteenRows() {
+struct PixelSpriteAssetTests {
+    @Test func everyKindHasAGeneratedImage() {
         for kind in PixelSpriteKind.allCases {
-            #expect(kind.grid.count == 16, "\(kind) grid has \(kind.grid.count) rows, expected 16")
+            #expect(UIImage(named: kind.assetName) != nil, "missing \(kind.assetName); run python3 -m pixelart build")
         }
     }
 
-    @Test func everyRowHasExactlySixteenCharacters() {
+    @Test func tintLayerExistsExactlyWhenFlagged() {
         for kind in PixelSpriteKind.allCases {
-            for (index, row) in kind.grid.enumerated() {
-                #expect(row.count == 16, "\(kind) row \(index) has \(row.count) chars, expected 16")
-            }
+            let exists = UIImage(named: kind.tintAssetName) != nil
+            #expect(exists == kind.hasTintLayer, "\(kind): tint asset exists=\(exists), hasTintLayer=\(kind.hasTintLayer)")
         }
     }
 
-    @Test func everyCharacterIsAKnownPaletteCharacter() {
-        let allowed: Set<Character> = [".", "K", "W", "A", "S", "R", "r", "O", "Y", "g", "G", "B", "b", "C", "M", "P", "N", "n", "D", "L"]
+    @Test func generatedImagesAreSixteenPixelsSquare() {
         for kind in PixelSpriteKind.allCases {
-            for (index, row) in kind.grid.enumerated() {
-                for char in row {
-                    #expect(allowed.contains(char), "\(kind) row \(index) has unexpected character '\(char)'")
-                }
-            }
+            guard let image = UIImage(named: kind.assetName) else { continue }
+            #expect(image.size.width * image.scale == 16, "\(kind) is \(image.size.width * image.scale) px wide")
+            #expect(image.size.height * image.scale == 16, "\(kind) is \(image.size.height * image.scale) px tall")
+        }
+    }
+
+    @Test func accessoriesAreFullColour() {
+        for accessory in AvatarAccessory.catalog {
+            #expect(!accessory.sprite.hasTintLayer, "\(accessory.sprite) should not be tintable")
         }
     }
 }
