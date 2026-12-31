@@ -48,16 +48,27 @@ enum PixelSpriteKind: String, CaseIterable {
     case smile
     case scenery
 
-    // Avatar accessories (see `AvatarAccessory.sprite`): full-color game sprites with no tint layer.
+    // Avatar accessories (see `AvatarAccessory.sprite`): full-color 32x32 sprites with no tint layer.
     case accessoryPartyHat
     case accessoryCap
+    case accessoryCapBlack
+    case accessoryCapNavy
     case accessoryBeanie
+    case accessoryBeanieMustard
+    case accessoryBeaniePink
+    case accessoryBucketHat
+    case accessoryBucketHatOlive
+    case accessoryFedora
     case accessoryRoundGlasses
     case accessoryShades
+    case accessoryAviators
+    case accessoryCatEye
+    case accessoryHeartGlasses
     case accessoryMonocle
     case accessoryCigarette
     case accessoryPipe
     case accessoryLollipop
+    case accessoryBubblegum
 
     /// Maps the SF Symbol names previously used across the app onto the closest original sprite,
     /// so call sites that stored a symbol string (e.g. `DetailItem.symbol`) keep working.

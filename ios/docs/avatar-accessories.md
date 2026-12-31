@@ -15,7 +15,7 @@ device."
 
 ## Art spec
 
-- Each accessory is a full-color 16x16 pixel sprite drawn in Python in
+- Each accessory is a full-color 32x32 pixel sprite drawn in Python in
   `tools/pixelart/pixelart/sprites/accessories.py` and rendered to `px-accessory*` images
   (`AvatarAccessory.sprite` maps an id to its sprite). `AvatarView` scales the image to the face
   with nearest-neighbour sampling so the pixels stay square.
@@ -30,7 +30,11 @@ Three slots, one item per slot — no stacking (e.g. no hat + headband together)
 
 - `head` — hats
 - `eyes` — glasses
-- `mouth` — cigarette (and similar mouth props)
+- `mouth` — cigarette, pipe, lollipop, bubblegum
+
+Colour options are separate catalog items with their own ids (`cap`, `cap-black`, `cap-navy`).
+In Python each hat is drawn once with ramp characters `1`-`6` and recoloured per option, see
+`RAMPS` in `accessories.py`.
 
 ## Detection
 

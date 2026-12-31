@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 from .palette import CLEAR, TINT, known_chars, rgba
-from .sprites import all_sprites
+from .sprites import Sprite, all_sprites
 
 REPO = Path(__file__).resolve().parents[3]
 IOS = REPO / "ios" / "WeatherApp"
@@ -46,12 +46,18 @@ def swift_kinds() -> list[str]:
     return re.findall(r"^\s*case (\w+)\s*$", body, re.M)
 
 
-def validate(sprites: dict[str, list[str]]) -> list[str]:
+def expected_size(name: str) -> int:
+    """Accessories are drawn at 32x32 for detail; every icon is 16x16."""
+    return 32 if name.startswith("accessory") else 16
+
+
+def validate(sprites: dict[str, Sprite]) -> list[str]:
     errors = []
-    allowed = known_chars()
-    for name, grid in sprites.items():
-        if len(grid) != 16 or any(len(row) != 16 for row in grid):
-            errors.append(f"{name}: must be 16 rows of 16 characters")
+    for name, sprite in sprites.items():
+        grid, n = sprite.grid, expected_size(name)
+        if len(grid) != n or any(len(row) != n for row in grid):
+            errors.append(f"{name}: must be {n} rows of {n} characters")
+        allowed = known_chars() | set(sprite.palette)
         bad = {ch for row in grid for ch in row} - allowed
         if bad:
             errors.append(f"{name}: unknown palette characters {sorted(bad)}")
@@ -67,17 +73,18 @@ def validate(sprites: dict[str, list[str]]) -> list[str]:
 
 # -- rendering ----------------------------------------------------------------------------------
 
-def render_layers(grid: list[str]) -> tuple[Image.Image, Image.Image | None]:
-    base = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    tint = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+def render_layers(sprite: Sprite) -> tuple[Image.Image, Image.Image | None]:
+    n = sprite.size
+    base = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    tint = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     has_tint = False
-    for y, row in enumerate(grid):
+    for y, row in enumerate(sprite.grid):
         for x, ch in enumerate(row):
             if ch == TINT:
                 tint.putpixel((x, y), (255, 255, 255, 255))
                 has_tint = True
             elif ch != CLEAR:
-                base.putpixel((x, y), rgba(ch))
+                base.putpixel((x, y), tuple(sprite.palette.get(ch) or rgba(ch)))
     return base, (tint if has_tint else None)
 
 
@@ -97,7 +104,7 @@ def imageset_contents(filename: str, template: bool) -> str:
     return json.dumps(contents, indent=2) + "\n"
 
 
-def planned_files(sprites: dict[str, list[str]]) -> tuple[dict[Path, bytes], list[str]]:
+def planned_files(sprites: dict[str, Sprite]) -> tuple[dict[Path, bytes], list[str]]:
     """Every file the sprite folder should contain, and the kinds that have a tint layer."""
     files: dict[Path, bytes] = {
         SPRITE_DIR / "Contents.json": (json.dumps({"info": XCODE_INFO}, indent=2) + "\n").encode(),
@@ -161,15 +168,16 @@ def app_icon_fix(write: bool) -> list[str]:
     return problems
 
 
-def contact_sheet(sprites: dict[str, list[str]], scale: int = 8, cols: int = 8) -> Image.Image:
+def contact_sheet(sprites: dict[str, Sprite], scale: int = 8, cols: int = 8) -> Image.Image:
     cell = 16 * scale + 12
     rows = (len(sprites) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell + 12, rows * cell + 12), (38, 70, 120, 255))
     for i, name in enumerate(sprites):
         base, tint = render_layers(sprites[name])
-        layer = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        n = sprites[name].size
+        layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
         if tint is not None:
-            yellow = Image.new("RGBA", (16, 16), (255, 217, 61, 255))
+            yellow = Image.new("RGBA", (n, n), (255, 217, 61, 255))
             layer.paste(yellow, mask=tint.getchannel("A"))
         layer.alpha_composite(base)
         big = layer.resize((16 * scale, 16 * scale), Image.NEAREST)

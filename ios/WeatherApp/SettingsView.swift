@@ -279,10 +279,9 @@ private struct AccessorySlotRow: View {
 
     private var currentID: String? { selection[slot] }
 
-    /// A readable name for the current selection — "NONE" when nothing is selected, otherwise
-    /// the id capitalized (e.g. "partyhat" -> "Partyhat").
+    /// A readable name for the current selection — "NONE" when nothing is selected.
     private var currentName: String {
-        currentID?.capitalized ?? "NONE"
+        currentID.flatMap { AvatarAccessory.accessory(id: $0)?.displayName } ?? "NONE"
     }
 
     private func step(forward: Bool) {
@@ -310,6 +309,8 @@ private struct AccessorySlotRow: View {
 
                 Text(currentName)
                     .pixelFont(.body)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(theme.textColor(on: .wood))
                     .frame(minWidth: 88)
 

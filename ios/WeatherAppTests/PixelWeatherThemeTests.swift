@@ -39,11 +39,13 @@ struct PixelSpriteAssetTests {
         }
     }
 
-    @Test func generatedImagesAreSixteenPixelsSquare() {
+    @Test func generatedImagesAreTheExpectedSize() {
         for kind in PixelSpriteKind.allCases {
             guard let image = UIImage(named: kind.assetName) else { continue }
-            #expect(image.size.width * image.scale == 16, "\(kind) is \(image.size.width * image.scale) px wide")
-            #expect(image.size.height * image.scale == 16, "\(kind) is \(image.size.height * image.scale) px tall")
+            // Accessories are drawn at 32x32 for detail; icons at 16x16.
+            let expected: CGFloat = kind.rawValue.hasPrefix("accessory") ? 32 : 16
+            #expect(image.size.width * image.scale == expected, "\(kind) is \(image.size.width * image.scale) px wide")
+            #expect(image.size.height * image.scale == expected, "\(kind) is \(image.size.height * image.scale) px tall")
         }
     }
 
