@@ -23,45 +23,38 @@ struct AvatarAccessory: Identifiable, Codable, Equatable {
 }
 
 extension AvatarAccessory {
-    /// The catalog: three items per slot, each drawn by its `sprite`.
-    static let catalog: [AvatarAccessory] = [
-        AvatarAccessory(
-            id: "partyhat", slot: .head,
-            widthFraction: 1.3, anchorOffset: CGSize(width: 0, height: -0.35)
-        ),
-        AvatarAccessory(
-            id: "cap", slot: .head,
-            widthFraction: 1.15, anchorOffset: CGSize(width: 0, height: -0.3)
-        ),
-        AvatarAccessory(
-            id: "beanie", slot: .head,
-            widthFraction: 1.2, anchorOffset: CGSize(width: 0, height: -0.22)
-        ),
-        AvatarAccessory(
-            id: "roundglasses", slot: .eyes,
-            widthFraction: 0.9
-        ),
-        AvatarAccessory(
-            id: "shades", slot: .eyes,
-            widthFraction: 0.95
-        ),
-        AvatarAccessory(
-            id: "monocle", slot: .eyes,
-            widthFraction: 0.35, anchorOffset: CGSize(width: 0.18, height: 0.02)
-        ),
-        AvatarAccessory(
-            id: "cigarette", slot: .mouth,
-            widthFraction: 0.25, anchorOffset: CGSize(width: 0.2, height: 0)
-        ),
-        AvatarAccessory(
-            id: "pipe", slot: .mouth,
-            widthFraction: 0.3, anchorOffset: CGSize(width: 0.2, height: 0.08)
-        ),
-        AvatarAccessory(
-            id: "lollipop", slot: .mouth,
-            widthFraction: 0.22, anchorOffset: CGSize(width: 0.05, height: 0.05)
-        ),
-    ]
+    /// The catalog, in the order the ◀/▶ picker cycles through it. Colour options are separate
+    /// items (e.g. `cap`, `cap-black`, `cap-navy`) so each keeps a stable id in `Preferences`.
+    /// The original nine ids are unchanged so saved selections still load.
+    static let catalog: [AvatarAccessory] = {
+        let cap = (width: 1.15, offset: CGSize(width: 0, height: -0.3))
+        let beanie = (width: 1.2, offset: CGSize(width: 0, height: -0.22))
+        let bucket = (width: 1.3, offset: CGSize(width: 0, height: -0.3))
+        return [
+            AvatarAccessory(id: "partyhat", slot: .head, widthFraction: 1.3, anchorOffset: CGSize(width: 0, height: -0.35)),
+            AvatarAccessory(id: "cap", slot: .head, widthFraction: cap.width, anchorOffset: cap.offset),
+            AvatarAccessory(id: "cap-black", slot: .head, widthFraction: cap.width, anchorOffset: cap.offset),
+            AvatarAccessory(id: "cap-navy", slot: .head, widthFraction: cap.width, anchorOffset: cap.offset),
+            AvatarAccessory(id: "beanie", slot: .head, widthFraction: beanie.width, anchorOffset: beanie.offset),
+            AvatarAccessory(id: "beanie-mustard", slot: .head, widthFraction: beanie.width, anchorOffset: beanie.offset),
+            AvatarAccessory(id: "beanie-pink", slot: .head, widthFraction: beanie.width, anchorOffset: beanie.offset),
+            AvatarAccessory(id: "buckethat", slot: .head, widthFraction: bucket.width, anchorOffset: bucket.offset),
+            AvatarAccessory(id: "buckethat-olive", slot: .head, widthFraction: bucket.width, anchorOffset: bucket.offset),
+            AvatarAccessory(id: "fedora", slot: .head, widthFraction: 1.35, anchorOffset: CGSize(width: 0, height: -0.32)),
+
+            AvatarAccessory(id: "roundglasses", slot: .eyes, widthFraction: 0.9),
+            AvatarAccessory(id: "shades", slot: .eyes, widthFraction: 0.95),
+            AvatarAccessory(id: "aviators", slot: .eyes, widthFraction: 0.95),
+            AvatarAccessory(id: "cateye", slot: .eyes, widthFraction: 0.95),
+            AvatarAccessory(id: "heartglasses", slot: .eyes, widthFraction: 0.95),
+            AvatarAccessory(id: "monocle", slot: .eyes, widthFraction: 0.35, anchorOffset: CGSize(width: 0.18, height: 0.02)),
+
+            AvatarAccessory(id: "cigarette", slot: .mouth, widthFraction: 0.25, anchorOffset: CGSize(width: 0.2, height: 0)),
+            AvatarAccessory(id: "pipe", slot: .mouth, widthFraction: 0.3, anchorOffset: CGSize(width: 0.2, height: 0.08)),
+            AvatarAccessory(id: "lollipop", slot: .mouth, widthFraction: 0.22, anchorOffset: CGSize(width: 0.05, height: 0.05)),
+            AvatarAccessory(id: "bubblegum", slot: .mouth, widthFraction: 0.3, anchorOffset: CGSize(width: 0, height: 0.04)),
+        ]
+    }()
 
     /// All catalog items for `slot`, in catalog order.
     static func options(for slot: AccessorySlot) -> [AvatarAccessory] {
@@ -105,14 +98,52 @@ extension AvatarAccessory {
         switch id {
         case "partyhat": .accessoryPartyHat
         case "cap": .accessoryCap
+        case "cap-black": .accessoryCapBlack
+        case "cap-navy": .accessoryCapNavy
         case "beanie": .accessoryBeanie
+        case "beanie-mustard": .accessoryBeanieMustard
+        case "beanie-pink": .accessoryBeaniePink
+        case "buckethat": .accessoryBucketHat
+        case "buckethat-olive": .accessoryBucketHatOlive
+        case "fedora": .accessoryFedora
         case "roundglasses": .accessoryRoundGlasses
         case "shades": .accessoryShades
+        case "aviators": .accessoryAviators
+        case "cateye": .accessoryCatEye
+        case "heartglasses": .accessoryHeartGlasses
         case "monocle": .accessoryMonocle
         case "cigarette": .accessoryCigarette
         case "pipe": .accessoryPipe
         case "lollipop": .accessoryLollipop
+        case "bubblegum": .accessoryBubblegum
         default: .accessoryPartyHat
+        }
+    }
+
+    /// Short label for the picker, upper-cased by the pixel font.
+    var displayName: String {
+        switch id {
+        case "partyhat": "Party hat"
+        case "cap": "Red cap"
+        case "cap-black": "Black cap"
+        case "cap-navy": "Navy cap"
+        case "beanie": "Blue beanie"
+        case "beanie-mustard": "Gold beanie"
+        case "beanie-pink": "Pink beanie"
+        case "buckethat": "Bucket hat"
+        case "buckethat-olive": "Olive bucket"
+        case "fedora": "Fedora"
+        case "roundglasses": "Round specs"
+        case "shades": "Shades"
+        case "aviators": "Aviators"
+        case "cateye": "Cat-eye"
+        case "heartglasses": "Hearts"
+        case "monocle": "Monocle"
+        case "cigarette": "Cigarette"
+        case "pipe": "Pipe"
+        case "lollipop": "Lollipop"
+        case "bubblegum": "Bubblegum"
+        default: id.capitalized
         }
     }
 }

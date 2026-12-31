@@ -6,3 +6,8 @@ ios/Config/Secrets.xcconfig
 xcuserdata/
 *.xcuserstate
 DerivedData/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

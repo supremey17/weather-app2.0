@@ -17,20 +17,32 @@ struct AvatarAccessoryTests {
         #expect(Set(ids).count == ids.count)
     }
 
-    @Test func catalogHasExactlyThreeItemsPerSlot() {
+    @Test func catalogHasAtLeastThreeItemsPerSlot() {
         let slots = AvatarAccessory.catalog.map(\.slot)
         #expect(Set(slots) == Set(AccessorySlot.allCases))
         for slot in AccessorySlot.allCases {
-            #expect(slots.filter { $0 == slot }.count == 3)
+            #expect(slots.filter { $0 == slot }.count >= 3)
+        }
+    }
+
+    @Test func originalIDsStillExistSoSavedSelectionsLoad() {
+        for id in ["partyhat", "cap", "beanie", "roundglasses", "shades", "monocle", "cigarette", "pipe", "lollipop"] {
+            #expect(AvatarAccessory.accessory(id: id) != nil, "\(id) was removed")
+        }
+    }
+
+    @Test func everyAccessoryHasItsOwnArt() {
+        for accessory in AvatarAccessory.catalog {
+            #expect(accessory.sprite != .accessoryPartyHat || accessory.id == "partyhat", "\(accessory.id) falls back to the party hat")
         }
     }
 
     // MARK: - AvatarAccessory.options(for:) / accessory(id:)
 
-    @Test func optionsReturnsExactlyThreeItemsPerSlotMatchingThatSlot() {
+    @Test func optionsReturnsOnlyItemsForThatSlot() {
         for slot in AccessorySlot.allCases {
             let options = AvatarAccessory.options(for: slot)
-            #expect(options.count == 3)
+            #expect(options.count == AvatarAccessory.catalog.filter { $0.slot == slot }.count)
             #expect(options.allSatisfy { $0.slot == slot })
         }
     }
@@ -50,18 +62,18 @@ struct AvatarAccessoryTests {
 
     // MARK: - AvatarAccessory.cycledAccessoryID
 
-    @Test func cyclingForwardFromNilVisitsAllThreeOptionsThenReturnsToNil() {
+    @Test func cyclingForwardFromNilVisitsEveryOptionThenReturnsToNil() {
         let slot = AccessorySlot.head
         let options = AvatarAccessory.options(for: slot).map(\.id)
 
         var current: String? = nil
         var visited: [String?] = []
-        for _ in 0..<4 {
+        for _ in 0...options.count {
             current = AvatarAccessory.cycledAccessoryID(currentID: current, slot: slot, forward: true)
             visited.append(current)
         }
 
-        #expect(visited == [options[0], options[1], options[2], nil])
+        #expect(visited == options.map { Optional($0) } + [nil])
     }
 
     @Test func cyclingBackwardFromNilGoesToTheLastOption() {
@@ -75,7 +87,7 @@ struct AvatarAccessoryTests {
     @Test func cyclingBackwardFullCircleReturnsToNil() {
         let slot = AccessorySlot.mouth
         var current: String? = nil
-        for _ in 0..<4 {
+        for _ in 0...AvatarAccessory.options(for: slot).count {
             current = AvatarAccessory.cycledAccessoryID(currentID: current, slot: slot, forward: false)
         }
         #expect(current == nil)

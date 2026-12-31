@@ -1,0 +1,20 @@
+name: Pixel art assets
+
+on:
+  pull_request:
+    paths: ["tools/pixelart/**", "ios/WeatherApp/Assets.xcassets/**", "ios/WeatherApp/PixelSprites.swift", "ios/WeatherApp/PixelSpriteAssets.generated.swift"]
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/pixelart/requirements.txt
+      - name: Generated sprites match the Python source
+        working-directory: tools/pixelart
+        run: python -m pixelart check

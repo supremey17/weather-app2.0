@@ -86,11 +86,12 @@ struct AvatarView: View {
             height: accessory.anchorOffset.height * faceWidthPoints
         )
 
-        // Drawn straight into a canvas sized to the face so the sprite scales with it.
-        Canvas { context, canvasSize in
-            accessory.sprite.draw(in: context, unit: canvasSize.width / 16)
-        }
-        .frame(width: accessoryWidth, height: accessoryWidth)
+        // The generated 16x16 sprite, scaled to the face with nearest-neighbour sampling so the
+        // pixels stay square at any size.
+        Image(accessory.sprite.assetName)
+            .resizable()
+            .interpolation(.none)
+            .frame(width: accessoryWidth, height: accessoryWidth)
         .accessibilityHidden(true)
         .position(x: position.x + offset.width, y: position.y + offset.height)
     }

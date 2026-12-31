@@ -21,6 +21,7 @@ It's a full port of an earlier JavaFX desktop app (`src/main/java`), rebuilt nat
 | Networking, caching & rate limiting | `WeatherService.swift`, `RequestGate.swift` |
 | Weather data models | `WeatherModels.swift`, `WeatherDetails.swift` / `WeatherDetailsView.swift` |
 | Pixel-art rendering | `PixelBackground.swift`, `PixelBackgroundScenes.swift`, `PixelSkyEffects.swift`, `PixelSprites.swift`, `PixelWeatherTheme.swift`, `PixelClock.swift` |
+| Sprite art (Python) | `tools/pixelart` generates every icon and accessory sprite into `Assets.xcassets/PixelSprites` |
 | Animated precipitation | `WeatherParticles.swift`, `PrecipitationIntensity.swift` |
 | Clothing / gear advice | `ClothingAdvisor.swift` |
 | Avatar pipeline | `AvatarPhotoPickerView.swift`, `AvatarPhotoStore.swift`, `AvatarImageProcessing.swift`, `AvatarBackgroundRemoval.swift`, `BodyPoseDetector.swift`, `AvatarPoseCheck.swift`, `AvatarAccessory.swift`, `AvatarView.swift` |
